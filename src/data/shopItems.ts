@@ -11,6 +11,8 @@ const img = (file: string) => import.meta.env.BASE_URL + 'img/' + file
 
 export const SHOP_ITEMS: ShopItem[] = [
   // 在庫2 / 単価2,400（フェス限）
+  { id: 'ibuki_swim', name: 'イブキ（水着）の神名文字x5', stock: 2, price: 2400, category: 'divine_s', image: img('Ibuki_Swimsuit_Fragment.png') },
+  { id: 'iroha_swim', name: 'イロハ（水着）の神名文字x5', stock: 2, price: 2400, category: 'divine_s', image: img('Iroha_Swimsuit_Fragment.png') },
   { id: 'kei', name: 'ケイの神名文字x5', stock: 2, price: 2400, category: 'divine_s', image: img('Kei_Fragment.png') },
   { id: 'alice_combat', name: 'アリス（臨戦）の神名文字x5', stock: 2, price: 2400, category: 'divine_s', image: img('Alice_Armed_Fragment.png') },
   { id: 'mika_swim', name: 'ミカ（水着）の神名文字x5', stock: 2, price: 2400, category: 'divine_s', image: img('Mika_Swimsuit_Fragment.png') },

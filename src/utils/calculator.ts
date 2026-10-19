@@ -11,6 +11,7 @@ export type DailySettings = {
   dailyMission: boolean
   weeklyMission: boolean
   stamPackageDays: 0 | 14 | 28 | 42 // 2weekスタミナパッケージ日数（0=なし）
+  apPackageDays: 0 | 7 | 14 | 21 | 28 | 35 | 42 // APパッケージ日数（0=なし）
   annivPackageDays: 0 | 7 | 14 | 21 | 28 | 35 // アニバーサリーAPパッケージ日数（0=なし）
   hasMonthlyBonus: boolean
   hasHalfMonthlyBonus: boolean
@@ -27,6 +28,7 @@ export const DEFAULT_DAILY_SETTINGS: DailySettings = {
   dailyMission: true,
   weeklyMission: true,
   stamPackageDays: 0,
+  apPackageDays: 0,
   annivPackageDays: 0,
   hasMonthlyBonus: true,
   hasHalfMonthlyBonus: true,
@@ -70,6 +72,9 @@ export function calcMonthlyAcquisition(
   fromDate?: Date,
 ): CalcResult {
   const dailyGain = calcDailyGain(settings)
+  const bonusMultiplier = 1
+    + (settings.hasMonthlyBonus ? 0.3 : 0)
+    + (settings.hasHalfMonthlyBonus ? 0.2 : 0)
   const weekCap = WEEKLY_CAP
     + (settings.hasMonthlyBonus ? MONTHLY_BONUS : 0)
     + (settings.hasHalfMonthlyBonus ? HALF_MONTHLY_BONUS : 0)
@@ -92,6 +97,7 @@ export function calcMonthlyAcquisition(
   const weeks: WeekPeriod[] = []
   let cursor = new Date(firstPeriodStart)
   let remainingPackDays = settings.stamPackageDays
+  let remainingApDays = settings.apPackageDays
   let remainingAnnivDays = settings.annivPackageDays
 
   while (cursor <= monthEnd) {
@@ -106,10 +112,12 @@ export function calcMonthlyAcquisition(
     const weeklyBonus = settings.weeklyMission ? 200 : 0
     const packDaysThisWeek = Math.min(remainingPackDays, days)
     remainingPackDays -= packDaysThisWeek
+    const apDaysThisWeek = Math.min(remainingApDays, days)
+    remainingApDays -= apDaysThisWeek
     const annivDaysThisWeek = Math.min(remainingAnnivDays, days)
     remainingAnnivDays -= annivDaysThisWeek
-    const dailyGainTotal = dailyGain * days + 150 * packDaysThisWeek + 160 * annivDaysThisWeek
-    const rawGain = dailyGainTotal + weeklyBonus
+    const dailyGainTotal = dailyGain * days + 150 * packDaysThisWeek + 160 * apDaysThisWeek + 160 * annivDaysThisWeek
+    const rawGain = Math.floor((dailyGainTotal + weeklyBonus) * bonusMultiplier)
     const cap = weekCap
     const cappedGain = Math.min(rawGain, cap)
 

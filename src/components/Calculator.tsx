@@ -24,7 +24,8 @@ export default function Calculator({ onUseResult }: Props) {
   const [year, setYear] = useState(today.getFullYear())
   const [month, setMonth] = useState(today.getMonth() + 1)
   const resetDay = 1
-  const [settings, setSettings] = useLocalStorage<DailySettings>('juktatsu_settings', DEFAULT_DAILY_SETTINGS)
+  const [rawSettings, setSettings] = useLocalStorage<DailySettings>('juktatsu_settings', DEFAULT_DAILY_SETTINGS)
+  const settings = { ...DEFAULT_DAILY_SETTINGS, ...rawSettings }
   const [result, setResult] = useState<CalcResult | null>(null)
   const [usePartialCalc, setUsePartialCalc] = useLocalStorage('juktatsu_use_partial', false)
   const [startDateStr, setStartDateStr] = useState(todayStr)
@@ -199,6 +200,23 @@ export default function Calculator({ onUseResult }: Props) {
               <span className="hint">+150/日</span>
             </div>
             <div className="setting-item">
+              <label>APパッケージ</label>
+              <select
+                className="input-small"
+                value={settings.apPackageDays}
+                onChange={e => updateSetting('apPackageDays', Number(e.target.value) as 0 | 7 | 14 | 21 | 28 | 35 | 42)}
+              >
+                <option value={0}>なし</option>
+                <option value={7}>7日</option>
+                <option value={14}>14日</option>
+                <option value={21}>21日</option>
+                <option value={28}>28日</option>
+                <option value={35}>35日</option>
+                <option value={42}>42日</option>
+              </select>
+              <span className="hint">+160/日</span>
+            </div>
+            <div className="setting-item">
               <label>アニバーサリーAPパッケージ</label>
               <select
                 className="input-small"
@@ -268,7 +286,7 @@ export default function Calculator({ onUseResult }: Props) {
               checked={settings.hasMonthlyBonus}
               onChange={e => updateSetting('hasMonthlyBonus', e.target.checked)}
             />
-            マンスリー上限アップ (週上限 +2,000)
+            マンスリー上限アップ (週上限 +2,000, 獲得量 +30%)
           </label>
           <label>
             <input
@@ -276,7 +294,7 @@ export default function Calculator({ onUseResult }: Props) {
               checked={settings.hasHalfMonthlyBonus}
               onChange={e => updateSetting('hasHalfMonthlyBonus', e.target.checked)}
             />
-            ハーフマンスリー上限アップ (週上限 +1,000)
+            ハーフマンスリー上限アップ (週上限 +1,000, 獲得量 +20%)
           </label>
         </div>
       </div>
