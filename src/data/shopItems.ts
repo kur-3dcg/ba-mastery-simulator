@@ -49,6 +49,8 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'nonomi', name: 'ノノミの神名文字x5', stock: 6, price: 1800, category: 'divine_dist', image: img('Nonomi_Fragment.png') },
 
   // 在庫2 / 単価1,800（限定）
+  { id: 'kurumi', name: 'クルミの神名文字x5', stock: 2, price: 1800, category: 'divine_limited', image: img('Kurumi_Fragment.png') },
+  { id: 'niko', name: 'ニコの神名文字x5', stock: 2, price: 1800, category: 'divine_limited', image: img('Niko_Fragment.png') },
   { id: 'rio_combat', name: 'リオ（臨戦）の神名文字x5', stock: 2, price: 1800, category: 'divine_limited', image: img('Rio_Armed_Fragment.png') },
   { id: 'himari_combat', name: 'ヒマリ（臨戦）の神名文字x5', stock: 2, price: 1800, category: 'divine_limited', image: img('Himari_Armed_Fragment.png') },
   { id: 'reisa_magical', name: 'レイサ（マジカル）の神名文字x5', stock: 2, price: 1800, category: 'divine_limited', image: img('Reisa_Magical_Fragment.png') },
