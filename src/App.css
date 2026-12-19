@@ -495,6 +495,139 @@ input[type="checkbox"] {
   flex-wrap: wrap;
 }
 
+.cart-divider {
+  border: none;
+  border-top: 1px solid var(--border-base);
+  margin: 12px 0;
+}
+
+.flag-reset-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.btn-flag-reset {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border-input);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+  width: 100%;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.btn-flag-reset:hover {
+  color: var(--text-bright);
+}
+
+.btn-flag-reset-purchased {
+  border-color: var(--purchased-border);
+  background: var(--purchased-bg);
+  color: var(--success);
+  font-weight: bold;
+}
+
+.btn-flag-reset-purchased:hover {
+  filter: brightness(1.2);
+}
+
+.btn-flag-reset-cannot-buy {
+  border-color: var(--cannot-buy-border);
+  background: var(--cannot-buy-bg);
+  color: var(--danger-bright);
+  font-weight: bold;
+}
+
+.btn-flag-reset-cannot-buy:hover {
+  filter: brightness(1.2);
+}
+
+/* ===== 確認ダイアログ ===== */
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.15s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0 }
+  to   { opacity: 1 }
+}
+
+.confirm-dialog {
+  background: var(--bg-card);
+  border: 1px solid var(--border-base);
+  border-radius: 12px;
+  padding: 24px 28px;
+  min-width: 280px;
+  max-width: 360px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  animation: slideUp 0.15s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(8px); opacity: 0 }
+  to   { transform: translateY(0);   opacity: 1 }
+}
+
+.confirm-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-bright);
+  margin-bottom: 10px;
+}
+
+.confirm-body {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.confirm-btn {
+  padding: 7px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--border-input);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.confirm-btn-cancel {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.confirm-btn-cancel:hover {
+  background: var(--accent-bg);
+  color: var(--text-bright);
+}
+
+.confirm-btn-ok {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+  color: var(--danger-bright);
+}
+
+.confirm-btn-ok:hover {
+  background: rgba(204, 68, 68, 0.2);
+}
+
 .filter-tab {
   padding: 5px 12px;
   background: transparent;
@@ -515,6 +648,30 @@ input[type="checkbox"] {
   background: var(--border-base);
   border-color: var(--accent);
   color: var(--text-primary);
+}
+
+.filter-tab-purchased {
+  border-color: var(--purchased-border);
+  color: var(--success);
+}
+
+.filter-tab-purchased:hover,
+.filter-tab-purchased.active {
+  background: var(--purchased-bg);
+  border-color: var(--purchased-border);
+  color: var(--success);
+}
+
+.filter-tab-cannot-buy {
+  border-color: var(--cannot-buy-border);
+  color: var(--danger-bright);
+}
+
+.filter-tab-cannot-buy:hover,
+.filter-tab-cannot-buy.active {
+  background: var(--cannot-buy-bg);
+  border-color: var(--cannot-buy-border);
+  color: var(--danger-bright);
 }
 
 /* ===== 商品グリッド ===== */

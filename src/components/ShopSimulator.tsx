@@ -24,9 +24,10 @@ export default function ShopSimulator({ initialAmount = 0 }: Props) {
   // カートはMapをJSON化できないため [id, qty][] の形でキャッシュ
   const [cartEntries, setCartEntries] = useLocalStorage<[string, number][]>('juktatsu_cart', [])
   const [cart, setCartState] = useState<Map<string, number>>(() => new Map(cartEntries))
-  const [filter, setFilter] = useLocalStorage<'all' | 'divine_s' | 'divine_limited' | 'divine_dist' | 'other'>('juktatsu_filter', 'all')
+  const [filter, setFilter] = useLocalStorage<'all' | 'divine_s' | 'divine_limited' | 'divine_dist' | 'other' | 'purchased' | 'cannot_buy'>('juktatsu_filter', 'all')
   const [search, setSearch] = useState('')
   const [itemStates, setItemStates] = useLocalStorage<Record<string, ItemState>>('juktatsu_itemStates', {})
+  const [confirmCannotBuyReset, setConfirmCannotBuyReset] = useState(false)
   // マウント時のスナップショット（ソート用）— リアルタイムには並び替えない
   const sortSnapshot = useRef(itemStates)
 
@@ -81,8 +82,32 @@ export default function ShopSimulator({ initialAmount = 0 }: Props) {
     return itemStates[id] ?? { cannotBuy: false, purchased: false, favorite: false }
   }
 
+  function resetPurchased() {
+    setItemStates(prev => {
+      const next = { ...prev }
+      for (const id of Object.keys(next)) {
+        next[id] = { ...next[id], purchased: false }
+      }
+      return next
+    })
+    sortSnapshot.current = {}
+  }
+
+  function resetCannotBuy() {
+    setItemStates(prev => {
+      const next = { ...prev }
+      for (const id of Object.keys(next)) {
+        next[id] = { ...next[id], cannotBuy: false }
+      }
+      return next
+    })
+    sortSnapshot.current = {}
+  }
+
   const filteredItems = SHOP_ITEMS
     .filter(item => {
+      if (filter === 'purchased') return !!itemStates[item.id]?.purchased
+      if (filter === 'cannot_buy') return !!itemStates[item.id]?.cannotBuy
       if (filter !== 'all' && item.category !== filter) return false
       if (search && !item.name.includes(search)) return false
       return true
@@ -92,7 +117,8 @@ export default function ShopSimulator({ initialAmount = 0 }: Props) {
       const priority = (id: string) => {
         const s = snap[id]
         if (s?.favorite) return 0
-        if (s?.cannotBuy || s?.purchased) return 2
+        if (s?.cannotBuy) return 3
+        if (s?.purchased) return 2
         return 1
       }
       return priority(a.id) - priority(b.id)
@@ -109,6 +135,8 @@ export default function ShopSimulator({ initialAmount = 0 }: Props) {
     divine_limited: '神名文字（限定）',
     divine_dist: '神名文字（配布）',
     other: 'その他',
+    purchased: '購入済み',
+    cannot_buy: '購入不可',
   }
 
   return (
@@ -158,7 +186,7 @@ export default function ShopSimulator({ initialAmount = 0 }: Props) {
               {(Object.keys(CATEGORY_LABELS) as Array<keyof typeof CATEGORY_LABELS>).map(cat => (
                 <button
                   key={cat}
-                  className={`filter-tab ${filter === cat ? 'active' : ''}`}
+                  className={`filter-tab ${filter === cat ? 'active' : ''} ${cat === 'purchased' ? 'filter-tab-purchased' : ''} ${cat === 'cannot_buy' ? 'filter-tab-cannot-buy' : ''}`}
                   onClick={() => setFilter(cat)}
                 >
                   {CATEGORY_LABELS[cat]}
@@ -284,8 +312,25 @@ export default function ShopSimulator({ initialAmount = 0 }: Props) {
               </button>
             </>
           )}
+          <hr className="cart-divider" />
+          <div className="flag-reset-row">
+            <button className="btn-flag-reset btn-flag-reset-purchased" onClick={resetPurchased}>購入済みをリセット</button>
+            <button className="btn-flag-reset btn-flag-reset-cannot-buy" onClick={() => setConfirmCannotBuyReset(true)}>購入不可をリセット</button>
+          </div>
         </div>
       </div>
+      {confirmCannotBuyReset && (
+        <div className="confirm-overlay" onClick={() => setConfirmCannotBuyReset(false)}>
+          <div className="confirm-dialog" onClick={e => e.stopPropagation()}>
+            <div className="confirm-title">購入不可をリセット</div>
+            <div className="confirm-body">すべての商品の購入不可フラグをリセットします。<br />よろしいですか？</div>
+            <div className="confirm-actions">
+              <button className="confirm-btn confirm-btn-cancel" onClick={() => setConfirmCannotBuyReset(false)}>キャンセル</button>
+              <button className="confirm-btn confirm-btn-ok" onClick={() => { resetCannotBuy(); setConfirmCannotBuyReset(false) }}>リセット</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
