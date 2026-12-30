@@ -36,10 +36,7 @@ export default function ShopSimulator({ initialAmount = 0 }: Props) {
     setCartEntries([...cart.entries()])
   }, [cart, setCartEntries])
 
-  // フィルタータブ切替時にソートスナップショットを更新
-  useEffect(() => {
-    sortSnapshot.current = itemStates
-  }, [filter])
+  // sortSnapshot はクリックハンドラーで同期更新するため useEffect は不要
 
   const totalSpent = [...cart.entries()].reduce((sum, [id, qty]) => {
     const item = SHOP_ITEMS.find(i => i.id === id)
@@ -116,9 +113,9 @@ export default function ShopSimulator({ initialAmount = 0 }: Props) {
       const snap = sortSnapshot.current
       const priority = (id: string) => {
         const s = snap[id]
-        if (s?.favorite) return 0
         if (s?.cannotBuy) return 3
         if (s?.purchased) return 2
+        if (s?.favorite) return 0
         return 1
       }
       return priority(a.id) - priority(b.id)
@@ -187,7 +184,7 @@ export default function ShopSimulator({ initialAmount = 0 }: Props) {
                 <button
                   key={cat}
                   className={`filter-tab ${filter === cat ? 'active' : ''} ${cat === 'purchased' ? 'filter-tab-purchased' : ''} ${cat === 'cannot_buy' ? 'filter-tab-cannot-buy' : ''}`}
-                  onClick={() => setFilter(cat)}
+                  onClick={() => { sortSnapshot.current = itemStates; setFilter(cat) }}
                 >
                   {CATEGORY_LABELS[cat]}
                 </button>
